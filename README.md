@@ -2,6 +2,10 @@
 
 Does a tool that saves a session's notes keep the facts a later session needs? Does a one-line change to its instructions help? This repository asks questions like these about AI tools and answers them by experiment. Each experiment commits its question, its method, and the result that would count against its prediction before the first run. It then records what happened and says how to check it. Once an experiment has run, one offline command rebuilds its generated files from the recorded data and says whether each matches the committed copy, and you can replicate the experiment on your own account.
 
+[![Experiment flow from isolation checks and blind fixture design through notes, judging, audit, and four possible outcomes. Each step shows whether EXP-0002 ran it.](docs/experiment-flow.svg)](experiments/EXP-0001/README.md#methods)
+
+The EXP-0001 protocol has yet to run. EXP-0002 used development fixtures without blinding, sealing, a repair round, or a human audit.
+
 If you think an experiment is wrong, or want to add one, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Designed and run by José Miguel Hernandez, who directed Claude Code to write its code and documents (see [docs/admissions.md](docs/admissions.md)).

@@ -606,6 +606,32 @@ class A5Tests(RepoCase):
 
 
 class A6Tests(RepoCase):
+    SVG_NS = "http" + "://www.w3.org/2000/svg"
+
+    def test_svg_namespace_attribute_is_exempt_in_an_svg_file(self):
+        files = base_files()
+        files["docs/pic.svg"] = '<svg xmlns="' + self.SVG_NS + '"></svg>\n'
+        self.build(files)
+        self.assertClean()
+
+    def test_svg_namespace_is_not_exempt_outside_an_xmlns_attribute(self):
+        files = base_files()
+        files["docs/pic.svg"] = '<svg><text>' + self.SVG_NS + '</text></svg>\n'
+        self.build(files)
+        self.assertFinding("A6 unregistered URL")
+
+    def test_svg_namespace_is_not_exempt_in_a_text_file(self):
+        files = base_files()
+        files["notes.txt"] = 'xmlns="' + self.SVG_NS + '"\n'
+        self.build(files)
+        self.assertFinding("A6 unregistered URL")
+
+    def test_another_address_in_an_xmlns_attribute_fails(self):
+        files = base_files()
+        files["docs/pic.svg"] = '<svg xmlns="' + self.SVG_NS + 'x"></svg>\n'
+        self.build(files)
+        self.assertFinding("A6 unregistered URL")
+
     def test_unregistered_url_fails(self):
         files = base_files()
         files["notes.txt"] = "see " + HTTPS + "docs.python.org/other\n"
