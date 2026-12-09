@@ -167,6 +167,10 @@ The first attempt at Methods step 3 named the folder of fixtures one level above
 
 The Outcome rests on one row of the report, "Paired differences against the baseline", `whole-values`, Primary: 19 fixtures, mean difference (B minus A) 0.000, 95% interval [-0.023, 0.024]. Applying the decision rule in its committed order: the lower bound is not above 0, so B is not better; the upper bound is not below 0, so B is not worse; the whole interval lies strictly inside (−0.05, 0.05), so the third outcome applies. The protocol's extra statement for "B better with an upper bound below 0.05" does not arise.
 
+![EXP-0002 timeline. The preregistered margin was ±0.05. The exploratory run used 19 development fixtures. The mean was 0.000 and the 95% interval of −0.023 to +0.024 fit inside the margin.](../../docs/exp-0002-interval.svg)
+
+The report can be [rebuilt from the recorded data](#how-to-reproduce).
+
 ## Analysis
 
 ### Conclusions
