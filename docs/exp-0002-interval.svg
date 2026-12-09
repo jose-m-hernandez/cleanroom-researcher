@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="340" viewBox="0 0 720 340"
+     role="img" aria-labelledby="title description">
+  <title id="title">EXP-0002: the interval fits inside the preregistered margin</title>
+  <desc id="description">This exploratory experiment committed a margin of plus or minus 0.05, then ran on 19 development fixtures. The mean difference in probe accuracy was 0.000, variant minus published skill. The 95% interval of minus 0.023 to plus 0.024 sits inside the margin. The reproduce command rebuilds the report from recorded data.</desc>
+  <rect width="720" height="340" rx="10" fill="#fcfcfc"/>
+  <rect x="110" y="153" width="500" height="67" rx="4" fill="#f1f5de"/>
+  <path d="M360 153V220" fill="none" stroke="#737373" stroke-dasharray="2 4"/>
+  <path d="M60 220H660M110 220V225M360 220V225M610 220V225" fill="none" stroke="#737373"/>
+  <path d="M245 197H480" fill="none" stroke="#222222" stroke-width="3"/>
+  <path d="M245 188V206M480 188V206" fill="none" stroke="#222222" stroke-width="2"/>
+  <circle cx="360" cy="197" r="5.5" fill="#222222"/>
+
+  <g font-family="system-ui, Helvetica, Arial, sans-serif" fill="#222222">
+    <text x="28" y="42" font-size="26" font-weight="700">A one-line change to /cpr:preserve</text>
+    <text x="28" y="66" font-size="15" fill="#565656">EXP-0002 · Exploratory · The variant was chosen from fixture failures.</text>
+    <g font-size="17" font-weight="700">
+      <text x="28" y="109">Margin committed</text>
+      <text x="256" y="109">Experiment run</text>
+      <text x="484" y="109">Interval inside margin</text>
+    </g>
+    <g font-size="14" fill="#424242">
+      <text x="28" y="132">±0.05 in probe accuracy</text>
+      <text x="256" y="132">19 development fixtures</text>
+      <text x="484" y="132">−0.023 to +0.024</text>
+    </g>
+    <g fill="none" stroke="#737373" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M214 104H239M233 98L239 104L233 110"/>
+      <path d="M442 104H467M461 98L467 104L461 110"/>
+    </g>
+    <g text-anchor="middle" font-size="14">
+      <text x="360" y="177" font-weight="600">Mean 0.000 · 95% interval −0.023 to +0.024</text>
+      <text x="110" y="243">−0.05</text>
+      <text x="360" y="243">0</text>
+      <text x="610" y="243">+0.05</text>
+      <text x="360" y="267" fill="#565656">Difference in probe accuracy, variant minus published skill</text>
+    </g>
+    <rect x="28" y="287" width="664" height="34" rx="6" fill="#f2f3f3"/>
+    <text x="42" y="309" font-size="14" font-weight="700">Rebuild the report</text>
+    <text x="186" y="309" font-family="ui-monospace, Menlo, Consolas, monospace"
+          font-size="14">python3 tools/reproduce.py EXP-0002</text>
+  </g>
+</svg>

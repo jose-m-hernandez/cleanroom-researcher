@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="736" viewBox="0 0 720 736"
+     role="img" aria-labelledby="title description">
+  <title id="title">How the evaluation harness works</title>
+  <desc id="description">EXP-0001 is a protocol that has yet to run. EXP-0002 ran isolation controls and the judge check, used floor and oracle to select questions, ran the skill, answered from notes alone, and used a model judge. It used development fixtures without blinding and skipped the repair round, seal, and human audit. It applied its own rule for a paired interval. EXP-0001 would compare its interval with a fixed threshold and report one of four possible outcomes.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8"
+            markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#737373"/>
+    </marker>
+  </defs>
+  <rect width="720" height="736" rx="10" fill="#fcfcfc"/>
+
+  <g fill="none" stroke="#737373" stroke-width="1.5" marker-end="url(#arrow)">
+    <path d="M236 157H253"/>
+    <path d="M464 157H481"/>
+    <path d="M588 204V223"/>
+    <path d="M484 273H467"/>
+    <path d="M256 273H239"/>
+    <path d="M132 320V339"/>
+    <path d="M236 389H253"/>
+    <path d="M464 389H481"/>
+    <path d="M588 436V455H275V477"/>
+    <path d="M275 574V592H105V610"/>
+    <path d="M275 574V610"/>
+    <path d="M275 592H445V610"/>
+    <path d="M616 586V610" stroke-dasharray="3 3"/>
+  </g>
+
+  <g stroke="#d4d4d4" fill="#fff">
+    <rect x="28" y="110" width="208" height="94" rx="8"/>
+    <rect x="256" y="110" width="208" height="94" rx="8"/>
+    <rect x="484" y="110" width="208" height="94" rx="8"/>
+    <rect x="28" y="226" width="208" height="94" rx="8"/>
+    <rect x="256" y="226" width="208" height="94" rx="8"/>
+    <rect x="484" y="226" width="208" height="94" rx="8"/>
+    <rect x="28" y="342" width="208" height="94" rx="8"/>
+    <rect x="256" y="342" width="208" height="94" rx="8"/>
+    <rect x="484" y="342" width="208" height="94" rx="8"/>
+    <rect x="28" y="480" width="494" height="94" rx="8" stroke="#737373"/>
+  </g>
+  <g fill="#f1f5de" stroke="#d0d8af">
+    <rect x="28" y="613" width="154" height="86" rx="8"/>
+    <rect x="198" y="613" width="154" height="86" rx="8"/>
+    <rect x="368" y="613" width="154" height="86" rx="8"/>
+    <rect x="540" y="613" width="152" height="86" rx="8"/>
+  </g>
+
+  <g font-family="system-ui, Helvetica, Arial, sans-serif" fill="#222222">
+    <text x="28" y="47" font-size="28" font-weight="700">How the evaluation harness works</text>
+    <text x="28" y="76" font-size="16" fill="#565656">EXP-0001 protocol. The full experiment has yet to run.</text>
+    <g font-size="17" font-weight="700">
+      <text x="42" y="136">Check the setup</text>
+      <text x="270" y="136">Write blind fixtures</text>
+      <text x="498" y="136">Filter the questions</text>
+      <text x="42" y="252">Save session notes</text>
+      <text x="270" y="252">Seal the inputs</text>
+      <text x="498" y="252">Repair fixture defects</text>
+      <text x="42" y="368">Answer from notes</text>
+      <text x="270" y="368">Judge model scores</text>
+      <text x="498" y="368">Owner audits</text>
+      <text x="42" y="506">Compare the 95% interval with the fixed threshold</text>
+    </g>
+    <g font-size="13" fill="#424242">
+      <text x="42" y="156">Isolation controls and</text>
+      <text x="42" y="173">judge check</text>
+      <text x="270" y="156">Author cannot see prediction.</text>
+      <text x="270" y="173">Dev fixtures were not blind.</text>
+      <text x="498" y="156">Floor (starting notes) misses.</text>
+      <text x="498" y="173">Oracle (full notes) answers.</text>
+      <text x="42" y="272">Skill writes a notes file</text>
+      <text x="42" y="289">from the working session.</text>
+      <text x="270" y="272">Commit file hashes and the</text>
+      <text x="270" y="289">scorable question list.</text>
+      <text x="498" y="272">One round at most, based</text>
+      <text x="498" y="289">on floor and oracle evidence.</text>
+      <text x="42" y="388">A fresh session reads</text>
+      <text x="42" y="405">the notes file alone.</text>
+      <text x="270" y="388">Label answers against</text>
+      <text x="270" y="405">the written gold answers.</text>
+      <text x="498" y="388">Owner independently labels</text>
+      <text x="498" y="405">a sample of judged answers.</text>
+      <text x="42" y="526">Use the audit and missing-data rules before deciding.</text>
+      <text x="42" y="543">EXP-0002 compared a paired interval with zero and ±0.05.</text>
+    </g>
+    <g font-size="12" font-weight="700" fill="#126052">
+      <text x="42" y="192">run in EXP-0002</text>
+      <text x="498" y="192">run in EXP-0002</text>
+      <text x="42" y="308">run in EXP-0002</text>
+      <text x="42" y="424">run in EXP-0002</text>
+      <text x="270" y="424">run in EXP-0002</text>
+    </g>
+    <g font-size="12" font-weight="700" fill="#565656">
+      <text x="270" y="192">designed, not yet run</text>
+      <text x="270" y="308">designed, not yet run</text>
+      <text x="498" y="308">designed, not yet run</text>
+      <text x="498" y="424">designed, not yet run</text>
+      <text x="42" y="562">designed, not yet run</text>
+    </g>
+    <g text-anchor="middle">
+      <text x="616" y="575" font-size="13" fill="#424242">Stop before report</text>
+      <g font-size="15" font-weight="700">
+        <text x="105" y="637">Supports</text>
+        <text x="275" y="637">Counts against</text>
+        <text x="445" y="637">Inconclusive</text>
+        <text x="616" y="637">Not determined</text>
+      </g>
+      <g font-size="12" fill="#424242">
+        <text x="105" y="656">Interval above threshold</text>
+        <text x="275" y="656">Interval below threshold</text>
+        <text x="445" y="656">Threshold in interval</text>
+        <text x="445" y="671">or other rules apply</text>
+        <text x="616" y="656">At any stage</text>
+      </g>
+      <g font-size="12" font-weight="700" fill="#565656">
+        <text x="105" y="688">designed, not yet run</text>
+        <text x="275" y="688">designed, not yet run</text>
+        <text x="445" y="688">designed, not yet run</text>
+        <text x="616" y="688">designed, not yet run</text>
+      </g>
+    </g>
+  </g>
+</svg>

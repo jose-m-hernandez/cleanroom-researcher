@@ -40,6 +40,10 @@ CLASSES = ("sourced", "generated", "original", "recorded")
 MAX_BYTES = 100000
 GENERATOR_TIMEOUT = 120
 HTTPS = "https" + ":" + "//"
+# The one address an SVG file must carry to be an image: its XML namespace. It
+# is exempt only as the value of an xmlns attribute in a .svg file.
+SVG_NAMESPACE = "http" + "://www.w3.org/2000/svg"
+XMLNS_OPEN = "xmlns" + '="'
 RESERVED_HOSTS = ("example.com", "example.net", "example.org")
 RESERVED_SUFFIXES = (".example", ".test", ".invalid", ".localhost")
 
@@ -387,6 +391,12 @@ def check_a6(
         for number, match in line_matches(text, URL):
             url = match.group(0).rstrip(".,;:")
             if url in registered or url in listed or is_reserved_host(host_of(url)):
+                continue
+            if (
+                path.endswith(".svg")
+                and url == SVG_NAMESPACE
+                and match.string[: match.start()].endswith(XMLNS_OPEN)
+            ):
                 continue
             found.append((path, number, "A6 unregistered URL " + url))
     return found
