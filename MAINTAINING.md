@@ -4,11 +4,11 @@ This page is for the maintainers. Contributors need only `CONTRIBUTING.md`.
 
 ## Before merging a pull request from a fork
 
-A pull request from a fork runs CI without this repository's secrets, so CI cannot run the barred-string scan on it, and the `barred` job fails on purpose: a fork's pull request is never merged as it stands. The steps below are the control, and nothing in CI replaces them.
+A pull request from a fork runs CI without this repository's secrets, and CI no longer holds the private barred-string list at all: the maintainer runs `python3 tools/barred_scan.py` by hand on the branch before merging, and a fork's pull request is never merged as it stands. The steps below are the control, and nothing in CI replaces them.
 
 1. Fetch the pull request's head: `git fetch origin pull/<number>/head:pr-<number>`.
 2. Check out `pr-<number>`, set `BARRED_STRINGS_PATH` to the private list file, and run `python3 tools/barred_scan.py`. It scans every commit on the branch, not only the current files.
-3. If the scan passes, push `pr-<number>` to a branch in this repository and open a pull request from that branch (as in step 4 of the section "Re-admitting recorded data and workflow changes" below), so that CI runs the scan with the secrets; merge that pull request, and close the fork's with a comment linking it. If the scan fails, ask the contributor to change the file it names. Never quote the list in a comment, issue or commit message.
+3. If the scan passes, push `pr-<number>` to a branch in this repository and open a pull request from that branch (as in step 4 of the section "Re-admitting recorded data and workflow changes" below), so that CI runs the gate on it; merge that pull request, and close the fork's with a comment linking it. If the scan fails, ask the contributor to change the file it names. Never quote the list in a comment, issue or commit message.
 
 ## Re-admitting recorded data and workflow changes
 
@@ -17,7 +17,7 @@ Do not merge the fork's own pull request if it changes a file under `experiments
 1. Check each recorded file against its row: `shasum -a 256 <file>` must print the hash in that row's `basis` column.
 2. Check two things: the data was made for the experiment, or everyone in it agreed to its use; and it is not a real session transcript.
 3. For a change under `.github/`, read the whole diff yourself: workflow files run with this repository's secrets.
-4. Push `pr-<number>` to a branch in this repository (`git push origin pr-<number>`) and open a pull request from that branch, so that CI runs with the secrets. Merge it, then close the fork's pull request with a comment linking the new one.
+4. Push `pr-<number>` to a branch in this repository (`git push origin pr-<number>`) and open a pull request from that branch, so that CI runs on it. Merge it, then close the fork's pull request with a comment linking the new one.
 
 ## The recorded-guard job
 
@@ -27,7 +27,7 @@ The job is a signal, not a control: a pull request can change the workflow file 
 
 ## After merge
 
-The `barred` job runs with the secrets on every push to a branch in this repository, and the scan reads all the history it can reach: every blob of every commit, every path that ever existed, every commit message and identity, and the branch name. A finding that has reached the default branch therefore stays in history. A later pull request that edits or renames the file does not clear it, and the job keeps failing on every branch that contains that commit.
+The scan, which the maintainer runs by hand on a branch (CI does not run it), reads all the history it can reach: every blob of every commit, every path that ever existed, every commit message and identity, and the branch name. A finding that has reached the default branch therefore stays in history. A later pull request that edits or renames the file does not clear it, and the scan keeps failing on every branch that contains that commit.
 
 If the use is intentional, approve it (the section "Approving an intentional use"; a finding in a path or a branch name cannot be approved).
 
@@ -71,14 +71,14 @@ A README that takes only addenda only grows, and no file other than a generated 
 | --- | --- | --- | --- |
 | `gate-tests` (and the summary job `gate`) | the whole gate, `python3 tools/gate.py` | 3.9 and 3.13 | the clean-environment command in `CONTRIBUTING.md` |
 | `dev-tools` | the test suite under pytest | 3.13 | `python3 -m pytest -q -p no:cacheprovider tests`, after installing `requirements-dev.txt` (`CONTRIBUTING.md`, "Before you open a pull request") |
-| `barred` | the scan, with the secrets | 3.13 | `python3 tools/barred_scan.py`, with `BARRED_STRINGS_PATH` set to the private list, and `BARRED_ALLOW_PATH` set to the private allow list when you approve a finding |
+| (no CI job: run by hand before merging) | the scan, with the private list | 3.13 | `python3 tools/barred_scan.py`, with `BARRED_STRINGS_PATH` set to the private list, and `BARRED_ALLOW_PATH` set to the private allow list when you approve a finding |
 | `reproduce` | every experiment's generated files | 3.9 and 3.13 | `python3 tools/reproduce.py --all` |
 | `recorded-guard` | the guard, on fork pull requests only | 3.13 | `python3 tools/recorded_guard.py --base "$BASE_SHA"`, where `$BASE_SHA` is the full commit id of the tip of the pull request's base branch, which is what CI passes |
 
 `--checks-only` is not the gate. It skips the tests stage, one of four, and the tests read the text of some documents and of `.github/workflows/gate.yml`, so a change to words alone can fail there. Four things make a local run differ from CI:
 
 - As root, some tests skip, and the gate counts a skip as DEAD.
-- In a shallow clone E8 fails and the barred scan is DEAD. CI fetches the full history.
+- In a shallow clone E8 fails and the barred scan is DEAD. CI fetches the full history for the gate; fetch it yourself before the scan.
 - On a detached HEAD the barred scan is DEAD. Run it on a named branch: the branch name is scanned too.
 - CI runs Python 3.9 and 3.13, so a pass on one does not cover the other.
 
