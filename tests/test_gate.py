@@ -532,7 +532,7 @@ class WorkflowTimeoutParserTests(unittest.TestCase):
 class StableCheckNameTests(unittest.TestCase):
     def test_c1_the_required_check_names_are_shown_bare(self):
         shown = check_names(read_workflow())
-        for name in ("gate", "barred", "recorded-guard"):
+        for name in ("gate", "recorded-guard"):
             self.assertIn(name, shown)
 
     def test_c2_a_matrix_job_is_shown_per_version(self):
@@ -563,7 +563,6 @@ class StableCheckNameTests(unittest.TestCase):
 
 
 FORK = "github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository"
-NOT_FORK = "${{ !(" + FORK + ") }}"
 
 
 def job_block(name):
@@ -588,49 +587,14 @@ def steps_of(name):
     return steps
 
 
-class BarredWorkflowTests(unittest.TestCase):
-    def test_the_job_has_a_ten_minute_timeout_and_the_pinned_runner(self):
-        block = job_block("barred")
-        self.assertIn("    timeout-minutes: 10", block)
-        self.assertIn("    runs-on: ubuntu-24.04", block)
-
-    def test_both_actions_are_pinned_to_a_commit(self):
-        uses = [l for l in job_block("barred") if re.match(r"^\s*(- )?uses:", l)]
-        self.assertEqual(len(uses), 2, uses)
-        self.assertIn("actions/checkout@", uses[0])
-        self.assertIn("actions/setup-python@", uses[1])
-        for line in uses:
-            self.assertRegex(line, r"@[0-9a-f]{40}(\s|$)")
-
-    def test_the_checkout_reads_the_branch_by_name_with_full_history(self):
-        checkout = "\n".join(steps_of("barred")[1])
-        self.assertIn("ref: ${{ github.head_ref || github.ref_name }}", checkout)
-        self.assertIn("fetch-depth: 0", checkout)
-        self.assertIn("persist-credentials: false", checkout)
-
-    def test_the_fork_guard_comes_first_and_checks_nothing_out(self):
-        steps = steps_of("barred")
-        first = "\n".join(steps[0])
-        self.assertIn("        if: " + FORK, steps[0])
-        self.assertIn("barred: not run on a fork pull request (no secrets)", first)
-        self.assertNotIn("uses:", first)
-        uses_at = [i for i, s in enumerate(steps) if "uses: actions/checkout@" in s[0]]
-        self.assertEqual(uses_at, [1])
-
-    def test_every_later_step_carries_the_negated_condition(self):
-        steps = steps_of("barred")
-        self.assertEqual(len(steps), 4)
-        for step in steps[1:]:
-            with self.subTest(step=step[0]):
-                self.assertIn("        if: " + NOT_FORK, step)
-
-    def test_the_scan_step_gets_the_secret_and_nothing_else_runs(self):
-        scan = steps_of("barred")[3]
-        self.assertEqual(scan[0], "      - run: python3 tools/barred_scan.py")
-        self.assertIn("          BARRED_STRINGS: ${{ secrets.BARRED_STRINGS }}", scan)
-        self.assertIn("          BARRED_ALLOW: ${{ secrets.BARRED_ALLOW }}", scan)
-        runs = [l for l in job_block("barred") if re.match(r"^\s*(- )?run:", l)]
-        self.assertEqual(len(runs), 2, runs)
+class WorkflowSecretTests(unittest.TestCase):
+    # CI must not hold the private barred list: a CI secret is readable by any workflow run, so the owner scans by hand.
+    # The owner runs tools/barred_scan.py by hand (MAINTAINING.md). Revisit if the ruling is replaced.
+    def test_no_barred_secret_in_workflow(self):
+        text = read_workflow()
+        self.assertNotIn("BARRED_STRINGS", text)
+        self.assertNotIn("BARRED_ALLOW", text)
+        self.assertNotIn("\n  barred:", text)
 
     def test_no_pull_request_target_anywhere(self):
         self.assertNotIn("pull_request_target", read_workflow())
@@ -645,12 +609,11 @@ class RecordedGuardWorkflowTests(unittest.TestCase):
         self.assertIn("    timeout-minutes: 10", block)
         self.assertIn("    runs-on: ubuntu-24.04", block)
 
-    def test_w3_both_actions_are_the_ones_the_barred_job_uses(self):
-        def uses(name):
-            return [l for l in job_block(name) if re.match(r"^\s*(- )?uses:", l)]
-
-        self.assertEqual(len(uses("recorded-guard")), 2)
-        self.assertEqual(uses("recorded-guard"), uses("barred"))
+    def test_w3_both_actions_are_pinned_to_a_commit(self):
+        uses = [l for l in job_block("recorded-guard") if re.match(r"^\s*(- )?uses:", l)]
+        self.assertEqual(len(uses), 2, uses)
+        for line in uses:
+            self.assertRegex(line, r"@[0-9a-f]{40}(\s|$)")
 
     def test_w4_the_checkout_has_full_history_and_no_ref(self):
         checkout = "\n".join(steps_of("recorded-guard")[0])
@@ -668,50 +631,7 @@ class RecordedGuardWorkflowTests(unittest.TestCase):
 
     def test_w6_the_jobs_in_order(self):
         names = [m.group(1) for m in re.finditer(r"^  ([a-z][a-z-]*):$", read_workflow().split("\njobs:\n")[1], re.M)]
-        self.assertEqual(names, ["gate-tests", "gate", "dev-tools", "barred", "reproduce", "recorded-guard"])
-
-    def test_w7_the_barred_fork_guard_points_at_the_maintainer_steps(self):
-        first = steps_of("barred")[0]
-        text = (
-            "        run: 'echo \"barred: not run on a fork pull request (no secrets); "
-            "a maintainer scans it on a branch in this repository before merging (MAINTAINING.md)\"; exit 1'"
-        )
-        self.assertIn(text, first)
-
-
-class BarredForkGuardFailsTests(unittest.TestCase):
-    """The barred job ends red on a fork pull request. The instrument: a parsed-workflow check plus a /bin/sh run of
-    the extracted step (no act, no GitHub event)."""
-
-    def test_g_f1_the_guard_selects_exactly_a_fork_pull_request(self):
-        guard = steps_of("barred")[0]
-        ifs = [l for l in guard if l.startswith("        if:")]
-        self.assertEqual(ifs, ["        if: " + FORK])
-
-    def test_g_f2_every_other_step_is_its_negation(self):
-        for step in steps_of("barred")[1:]:
-            with self.subTest(step=step[0]):
-                ifs = [l for l in step if l.startswith("        if:")]
-                self.assertEqual(ifs, ["        if: " + NOT_FORK])
-
-    def test_g_f3_no_job_level_condition_can_skip_the_job(self):
-        self.assertEqual([l for l in job_block("barred") if re.match(r"^    if:", l)], [])
-
-    def test_g_f4_the_guards_command_exits_1_with_its_message(self):
-        guard = steps_of("barred")[0]
-        runs = [l for l in guard if l.startswith("        run: '")]
-        self.assertEqual(len(runs), 1, runs)
-        line = runs[0]
-        self.assertTrue(line.endswith("'"))
-        script = line[len("        run: '"):-1]
-        self.assertNotIn("''", script)
-        done = subprocess.run(["/bin/sh", "-c", script], capture_output=True, text=True, timeout=10)
-        self.assertEqual(done.returncode, 1)
-        self.assertEqual(
-            done.stdout,
-            "barred: not run on a fork pull request (no secrets); a maintainer scans it on a branch in this "
-            "repository before merging (MAINTAINING.md)\n",
-        )
+        self.assertEqual(names, ["gate-tests", "gate", "dev-tools", "reproduce", "recorded-guard"])
 
 
 class StageOrderTests(unittest.TestCase):
