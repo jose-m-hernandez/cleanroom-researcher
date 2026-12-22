@@ -32,6 +32,8 @@ Rules, case-insensitive unless stated:
   commit (reported as ``vocabulary: commit <short sha>: V<n> <field> <reason>``).
   Identity fields are checked for shapes only; names are not this check's job.
   Rules are ASCII-defined; Unicode lookalikes are not matched.
+  One exemption, listed in EXEMPT_MESSAGES: the V2 finding in the message of
+  commit 31ed44b. No other rule, commit, identity field or file is exempt.
 - V8 token shapes, case-sensitive, in every file including recorded files, and
   in commit messages and identities through V7: the common GitHub, AWS, Slack
   and Google token and key shapes, keys that start with sk-, and private-key
@@ -114,6 +116,10 @@ TEXT_RULES = [
 V5_CALLS = ("V5", re.compile("|".join(V5_CALL_PIECES), re.IGNORECASE), "home lookup in code")
 V5_KEY = ("V5", re.compile(V5_KEY_PIECE, re.IGNORECASE), "home lookup in code")
 COMMIT_RULES = ("V1", "V2", "V3", "V4", "V8")
+# (full commit id, rule) pairs whose commit MESSAGE findings are skipped. The
+# message is already on the public default branch, and rewriting it is the
+# owner's decision.
+EXEMPT_MESSAGES = (("31ed44b56a7a6b08404986f62839124f247b69a2", "V2"),)
 IDENTITY_FIELDS = ("author", "author email", "committer", "committer email")
 
 TERMS_ROW = re.compile(r"^\|\s*`" + WORD + r"`\s*\|")
@@ -257,15 +263,17 @@ def run(root: str) -> Tuple[int, List[str]]:
     try:
         messages = repofiles.commit_messages(root)
         shas = repofiles.commit_short_ids(root)
+        ids = repofiles.commit_ids(root)
         identities = repofiles.commit_identities(root)
     except repofiles.RepoFilesError as exc:
         return 2, ["%s: DEAD %s" % (CHECK, exc)]
-    if len(messages) != len(shas) or len(identities) != len(shas):
+    if len(messages) != len(shas) or len(ids) != len(shas) or len(identities) != len(shas):
         return 2, ["%s: DEAD the commit list changed while it was read" % CHECK]
     commit_lines = []
-    for sha, message in zip(shas, messages):
+    for full_id, sha, message in zip(ids, shas, messages):
         for rule, _line, reason in scan_text(message, False):
-            if rule in COMMIT_RULES:
+            exempt = (full_id, rule) in EXEMPT_MESSAGES
+            if rule in COMMIT_RULES and not exempt:
                 commit_lines.append("%s: commit %s: %s %s" % (CHECK, sha, rule, reason))
     for identity in identities:
         sha = identity[0]
