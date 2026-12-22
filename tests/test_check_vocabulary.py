@@ -547,6 +547,72 @@ class V7Tests(Base):
         self.assertEqual(code, 0, lines)
         self.assertEqual(lines[-1], "vocabulary: ok (2 files, 0 commit messages)")
 
+    def exempting_head(self):
+        """Patch the exemption to the fixture's newest commit, for V2 only."""
+        pairs = ((out(self.root, "rev-parse", "HEAD"), "V2"),)
+        return mock.patch.object(check_vocabulary, "EXEMPT_MESSAGES", pairs)
+
+    def test_an_exempt_commit_message_passes_its_rule(self):
+        make_repo(self.root, {"a.txt": "x\n"}, messages=["Add " + "foo" + "-" + W])
+        with self.exempting_head():
+            self.assertClean(check_vocabulary.run(self.root))
+
+    def test_the_exemption_does_not_reach_another_commit(self):
+        message = "Add " + "foo" + "-" + W
+        make_repo(self.root, {"a.txt": "x\n"}, messages=[message])
+        with self.exempting_head():
+            git(self.root, "commit", "-q", "--allow-empty", "-m", message)
+            second = out(self.root, "log", "-1", "--format=%h")
+            code, lines = check_vocabulary.run(self.root)
+        self.assertEqual(code, 1, lines)
+        self.assertEqual(
+            lines,
+            [
+                "vocabulary: commit %s: V2 reserved word in a compound" % second,
+                "vocabulary: 1 finding(s)",
+            ],
+        )
+
+    def test_the_exemption_needs_the_whole_commit_id(self):
+        make_repo(self.root, {"a.txt": "x\n"}, messages=["Add " + "foo" + "-" + W])
+        head = out(self.root, "rev-parse", "HEAD")
+        short = repofiles.commit_short_ids(self.root)[-1]
+        # The same leading characters as the commit's short id, then every other one changed.
+        other = short + "".join("1" if c == "0" else "0" for c in head[len(short):])
+        self.assertEqual(len(other), len(head))
+        self.assertTrue(other.startswith(short))
+        self.assertNotEqual(other, head)
+        with mock.patch.object(check_vocabulary, "EXEMPT_MESSAGES", ((other, "V2"),)):
+            code, lines = check_vocabulary.run(self.root)
+        self.assertEqual(code, 1, lines)
+        self.assertEqual(
+            lines,
+            [
+                "vocabulary: commit %s: V2 reserved word in a compound" % short,
+                "vocabulary: 1 finding(s)",
+            ],
+        )
+
+    def test_the_exemption_does_not_reach_another_rule(self):
+        message = "Add " + "foo" + "-" + W + "\n\nSee " + RESERVED_ID
+        make_repo(self.root, {"a.txt": "x\n"}, messages=[message])
+        with self.exempting_head():
+            code, lines = check_vocabulary.run(self.root)
+        self.assertEqual(code, 1, lines)
+        self.assertEqual(len(lines), 2, lines)
+        self.assertRegex(lines[0], r"^vocabulary: commit [0-9a-f]+: V1 reserved id shape$")
+
+    def test_the_exemption_does_not_reach_an_identity(self):
+        make_repo(self.root, {"a.txt": "x\n"})
+        git(self.root, "add", "-A")
+        name = "foo" + "-" + W
+        commit_as(self.root, "Add " + name, name, "x@example.invalid", committer="Test")
+        with self.exempting_head():
+            code, lines = check_vocabulary.run(self.root)
+        self.assertEqual(code, 1, lines)
+        self.assertEqual(len(lines), 2, lines)
+        self.assertRegex(lines[0], r"^vocabulary: commit [0-9a-f]+: V2 author reserved word")
+
     def test_shallow_clone_is_dead(self):
         source = os.path.join(self.tmp.name, "source")
         os.makedirs(source)
